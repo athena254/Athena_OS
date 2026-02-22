@@ -56,7 +56,74 @@ import { Tooltip as UITooltip, TooltipContent, TooltipProvider, TooltipTrigger }
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Mock Data
+// API Data Types (reserved for future real data integration)
+/* AthenaData interface - will be used when connecting to live API
+interface AthenaData {
+  lastUpdated: string;
+  identity: {
+    name: string;
+    nature: string;
+    vibe: string;
+    emoji: string;
+    owner: string;
+  };
+  metrics: {
+    activeAgents: number;
+    pendingBids: number;
+    activeGigs: number;
+    customSkills: number;
+    totalHoneyPotential: number;
+    uptime: string;
+  };
+  agents: Array<{
+    name: string;
+    role: string;
+    voice: string;
+    status: string;
+    specialty: string;
+  }>;
+  activeGigs: Array<{
+    id: string;
+    title: string;
+    value: number;
+    deadline: string;
+    status: string;
+  }>;
+  pendingBids: Array<{
+    id: number;
+    title: string;
+    bidDate: string;
+    status: string;
+    value?: number;
+  }>;
+  skills: Array<{
+    name: string;
+    desc: string;
+  }>;
+  recentEvents: Array<{
+    time: string;
+    event: string;
+    type: string;
+  }>;
+  models: {
+    primary: string[];
+    secondary: string[];
+    free: string[];
+    fallbackChain: string[];
+  };
+  protocols: {
+    silentMode: boolean;
+    autoBidding: boolean;
+    biddingAgent: string;
+  };
+  channels: {
+    primary: string;
+    secondary: string;
+  };
+}
+*/
+
+// Mock token data (for chart - can be replaced with real data later)
 const tokenData = [
   { time: '00:00', tokens: 1200, cost: 0.12 },
   { time: '04:00', tokens: 800, cost: 0.08 },
@@ -67,44 +134,71 @@ const tokenData = [
   { time: '23:59', tokens: 1800, cost: 0.18 },
 ];
 
-const agentData = [
-  { id: 1, name: 'Athena Core', role: 'Main Orchestrator', status: 'active', tasks: 156, uptime: '99.9%', avatar: 'AC', level: 0, parentId: null },
-  { id: 2, name: 'Code Weaver', role: 'Developer', status: 'active', tasks: 89, uptime: '98.5%', avatar: 'CW', level: 1, parentId: 1 },
-  { id: 3, name: 'Data Scout', role: 'Researcher', status: 'idle', tasks: 45, uptime: '97.2%', avatar: 'DS', level: 1, parentId: 1 },
-  { id: 4, name: 'Doc Sage', role: 'Documentation', status: 'active', tasks: 67, uptime: '99.1%', avatar: 'DG', level: 1, parentId: 1 },
-  { id: 5, name: 'Test Hunter', role: 'QA Engineer', status: 'maintenance', tasks: 23, uptime: '95.8%', avatar: 'TH', level: 1, parentId: 1 },
-  { id: 6, name: 'Deploy Bot', role: 'DevOps', status: 'active', tasks: 34, uptime: '98.9%', avatar: 'DB', level: 1, parentId: 1 },
+// Chat messages for chat panel
+const chatMessages: Message[] = [
+  { id: 1, sender: 'athena', text: 'Good morning! I\'ve completed the overnight backup. All systems operational.', time: '08:00' },
+  { id: 2, sender: 'user', text: 'Any new Beelancer gigs?', time: '08:05' },
+  { id: 3, sender: 'athena', text: 'Sterling placed 3 new bids overnight. Total pending: 10 bids (~3,500 honey potential).', time: '08:06' },
+  { id: 4, sender: 'user', text: 'Great. What\'s on the dashboard sprint?', time: '08:10' },
+  { id: 5, sender: 'athena', text: 'Dashboard needs bug fixes - missing data variables causing TypeScript errors. I\'m on it.', time: '08:12' },
 ];
 
-const taskData = [
-  { id: 'TSK-001', name: 'Generate API documentation', agent: 'Doc Sage', status: 'running', started: '2 min ago', eta: '3 min' },
-  { id: 'TSK-002', name: 'Refactor auth module', agent: 'Code Weaver', status: 'completed', started: '15 min ago', eta: '-' },
-  { id: 'TSK-003', name: 'Research competitor analysis', agent: 'Data Scout', status: 'queued', started: '-', eta: '10 min' },
-  { id: 'TSK-004', name: 'Run integration tests', agent: 'Test Hunter', status: 'running', started: '5 min ago', eta: '8 min' },
-  { id: 'TSK-005', name: 'Deploy to staging', agent: 'Deploy Bot', status: 'completed', started: '30 min ago', eta: '-' },
-  { id: 'TSK-006', name: 'Optimize database queries', agent: 'Code Weaver', status: 'failed', started: '1 hour ago', eta: '-' },
-];
-
+// Document files for knowledge section
 const docFiles = [
-  { id: 1, name: 'API Reference.md', type: 'markdown', size: '24 KB', updated: '2 hours ago', content: '# API Reference\n\n## Authentication\nAll API requests require a valid API key...' },
-  { id: 2, name: 'Architecture.md', type: 'markdown', size: '18 KB', updated: '1 day ago', content: '# System Architecture\n\n## Overview\nThe system follows a microservices architecture...' },
-  { id: 3, name: 'Deployment.md', type: 'markdown', size: '12 KB', updated: '3 days ago', content: '# Deployment Guide\n\n## Prerequisites\n- Docker 20.10+\n- Kubernetes 1.24+...' },
-  { id: 4, name: 'Contributing.md', type: 'markdown', size: '8 KB', updated: '1 week ago', content: '# Contributing Guidelines\n\n## Code Style\nWe follow the Airbnb JavaScript style guide...' },
+  { id: 1, name: 'MEMORY.md', content: '# Athena Long-Term Memory\n\nLast Updated: 2026-02-22 09:22 UTC\nOwner: DisMuriuki\n\n## Core Identity\n\nName: Athena\nNature: AI orchestrator\nVibe: Direct, resourceful, opinionated\nEmoji: 🦉', size: '12.4 KB', updated: '2026-02-22 09:22' },
+  { id: 2, name: 'AGENT-ROSTER.md', content: '# Agent Roster\n\n## Core Team\n- Athena (Main) → Sonia (British F)\n- Sterling (Finance, Auto-Bidder) → Thomas (British M)\n- Ishtar (Oracle, PAI Focus) → Ezinne (Nigerian F)\n- Delver (Research)\n- Squire (Assistant)', size: '2.1 KB', updated: '2026-02-20 22:00' },
+  { id: 3, name: 'MODEL-REFERENCE.md', content: '# Model Reference\n\n## Primary (Unlimited)\n- GLM-5-FP8\n- qwen_nvidia\n\n## Secondary (Rate Limited)\n- llama (30/min)\n- qwen (OAuth)', size: '1.8 KB', updated: '2026-02-21 10:00' },
+  { id: 4, name: 'HEARTBEAT.md', content: '# Heartbeat Tasks\n\n## Periodic Checks\n- Beelancer Status (every 3 min)\n- Sterling auto-bidder (every 30 min)\n- Dashboard refresh (every heartbeat)', size: '0.5 KB', updated: '2026-02-21 22:20' },
 ];
 
+// Subagent tasks for live monitor
+const subagentTasks = [
+  { agent: 'Sterling', task: 'Auto-bidding on Beelancer', progress: 75, subtasks: ['Scan gigs', 'Evaluate fit', 'Place bids'] },
+  { agent: 'Ishtar', task: 'PAI Architecture research', progress: 42, subtasks: ['Deep dive', 'Documentation', 'Report'] },
+  { agent: 'Delver', task: 'Model optimization analysis', progress: 88, subtasks: ['Rate limit check', 'Fallback testing'] },
+  { agent: 'Squire', task: 'Memory maintenance', progress: 33, subtasks: ['Review daily logs', 'Update MEMORY.md'] },
+];
+
+// Agent data for agents section
+const agentData = [
+  { id: 'agent-1', name: 'Athena', role: 'Main Orchestrator', voice: 'Sonia (British F)', status: 'active', specialty: 'Coordination & Decision Making', tasks: 247, success: '98%', level: 12, avatar: '🦉', uptime: '99.9%' },
+  { id: 'agent-2', name: 'Sterling', role: 'Finance & Bidding', voice: 'Thomas (British M)', status: 'active', specialty: 'Auto-bidding, Revenue Optimization', tasks: 156, success: '94%', level: 8, avatar: '💰', uptime: '99.7%' },
+  { id: 'agent-3', name: 'Ishtar', role: 'Oracle & Research', voice: 'Ezinne (Nigerian F)', status: 'active', specialty: 'PAI Architecture, Deep Research', tasks: 89, success: '97%', level: 10, avatar: '🔮', uptime: '98.5%' },
+  { id: 'agent-4', name: 'Delver', role: 'Research Agent', voice: 'Default', status: 'idle', specialty: 'Web Research, Data Mining', tasks: 134, success: '92%', level: 6, avatar: '🔍', uptime: '97.2%' },
+  { id: 'agent-5', name: 'Squire', role: 'Assistant', voice: 'Default', status: 'idle', specialty: 'Memory Management, File Operations', tasks: 78, success: '95%', level: 5, avatar: '📜', uptime: '99.0%' },
+  { id: 'agent-6', name: 'Felicity', role: 'Code Artisan', voice: 'Default', status: 'idle', specialty: 'Code Generation, Refactoring', tasks: 45, success: '89%', level: 4, avatar: '✨', uptime: '96.8%' },
+  { id: 'agent-7', name: 'Prometheus', role: 'Executor', voice: 'Default', status: 'idle', specialty: 'Command Execution, Automation', tasks: 67, success: '91%', level: 5, avatar: '🔥', uptime: '98.1%' },
+  { id: 'agent-8', name: 'Cisco', role: 'Security', voice: 'Default', status: 'idle', specialty: 'BMAD, Security Audits', tasks: 23, success: '100%', level: 7, avatar: '🛡️', uptime: '99.5%' },
+  { id: 'agent-9', name: 'THEMIS', role: 'Council', voice: 'Maisie (British F)', status: 'idle', specialty: 'Multi-agent Deliberation', tasks: 12, success: '100%', level: 15, avatar: '⚖️', uptime: '100%' },
+];
+
+// Task data for tasks section
+const taskData = [
+  { id: 'TSK-001', name: 'Dashboard bug fixes', title: 'Dashboard bug fixes', status: 'in-progress', priority: 'high', agent: 'Athena', created: '2026-02-22 09:00', started: '2026-02-22 09:00', eta: '2 hours' },
+  { id: 'TSK-002', name: 'API key rotation', title: 'API key rotation', status: 'pending', priority: 'critical', agent: 'Cisco', created: '2026-02-22 09:12', started: null, eta: '30 min' },
+  { id: 'TSK-003', name: 'Beelancer bid optimization', title: 'Beelancer bid optimization', status: 'running', priority: 'medium', agent: 'Sterling', created: '2026-02-21 14:00', started: '2026-02-21 14:00', eta: 'ongoing' },
+  { id: 'TSK-004', name: 'PAI Architecture documentation', title: 'PAI Architecture documentation', status: 'in-progress', priority: 'low', agent: 'Ishtar', created: '2026-02-20 10:00', started: '2026-02-20 10:00', eta: '3 days' },
+  { id: 'TSK-005', name: 'Memory maintenance', title: 'Memory maintenance', status: 'completed', priority: 'low', agent: 'Squire', created: '2026-02-21 00:00', started: '2026-02-21 00:00', eta: 'completed' },
+];
+
+// API keys data for API keys section
 const apiKeys = [
-  { id: 1, name: 'Production API Key', key: 'sk-athena-...7f3a', scopes: ['read', 'write', 'admin'], usage: 12500, status: 'active' },
-  { id: 2, name: 'Staging API Key', key: 'sk-athena-...9b2c', scopes: ['read', 'write'], usage: 3400, status: 'active' },
-  { id: 3, name: 'Development Key', key: 'sk-athena-...4d1e', scopes: ['read'], usage: 890, status: 'inactive' },
+  { id: 'KEY-001', name: 'OpenRouter', key: 'sk-or-v1-***...***', status: 'active', created: '2026-02-15', lastUsed: '2 min ago', scopes: ['chat', 'completion'], usage: { requests: 12450, tokens: 8.2 } },
+  { id: 'KEY-002', name: 'Groq', key: 'gsk_***...***', status: 'active', created: '2026-02-15', lastUsed: '5 min ago', scopes: ['chat', 'completion'], usage: { requests: 8920, tokens: 5.1 } },
+  { id: 'KEY-003', name: 'OpenAI', key: 'sk-***...***', status: 'inactive', created: '2026-02-10', lastUsed: '3 days ago', scopes: ['chat'], usage: { requests: 340, tokens: 0.2 } },
+  { id: 'KEY-004', name: 'Anthropic', key: 'sk-ant-***...***', status: 'active', created: '2026-02-18', lastUsed: '1 hour ago', scopes: ['chat', 'vision'], usage: { requests: 1250, tokens: 1.5 } },
 ];
 
+// Log data for logs section
 const logData = [
-  { time: '14:32:15', level: 'info', service: 'Athena Core', message: 'Task TSK-001 started successfully' },
-  { time: '14:31:42', level: 'success', service: 'Code Weaver', message: 'Code refactoring completed' },
-  { time: '14:30:18', level: 'warning', service: 'Data Scout', message: 'Rate limit approaching for external API' },
-  { time: '14:28:55', level: 'error', service: 'Test Hunter', message: 'Test suite failed: timeout exceeded' },
-  { time: '14:25:33', level: 'info', service: 'Deploy Bot', message: 'Deployment to staging completed' },
-  { time: '14:22:10', level: 'info', service: 'Athena Core', message: 'New agent registered: Doc Sage' },
+  { time: '09:22:15', level: 'info', source: 'Dashboard', service: 'Dashboard', message: 'Dashboard refresh completed', details: 'Data updated successfully' },
+  { time: '09:16:50', level: 'warning', source: 'Security', service: 'Security', message: 'API key exposure detected', details: 'OpenRouter key found in git history - cleaned' },
+  { time: '09:12:10', level: 'info', source: 'Cron', service: 'Cron', message: 'Scheduled reminder triggered', details: 'Dashboard refresh task executed' },
+  { time: '09:00:00', level: 'info', source: 'Backup', service: 'Backup', message: 'Daily backup completed', details: 'Pushed to github.com:athena254/Athena-backup' },
+  { time: '08:30:00', level: 'info', source: 'Sterling', service: 'Sterling', message: 'Auto-bid cycle completed', details: '3 new bids placed, 10 total pending' },
+  { time: '08:00:00', level: 'info', source: 'System', service: 'System', message: 'Heartbeat check completed', details: 'All systems operational' },
+  { time: '07:45:22', level: 'error', source: 'Gemini', service: 'Gemini', message: 'Rate limit exceeded', details: 'Daily quota exhausted, resets at 00:00 UTC' },
+  { time: '04:00:00', level: 'info', source: 'Report', service: 'Report', message: 'Morning report generated', details: 'Weather + calendar + tasks summary sent' },
 ];
 
 // Types
@@ -114,19 +208,6 @@ interface Message {
   text: string;
   time: string;
 }
-
-const chatMessages: Message[] = [
-  { id: 1, sender: 'athena', text: 'Hello! I\'m Athena, your mission control assistant. How can I help you today?', time: '14:30' },
-  { id: 2, sender: 'user', text: 'Show me the status of all active agents', time: '14:31' },
-  { id: 3, sender: 'athena', text: 'Currently, 4 agents are active:\n\n• Athena Core (99.9% uptime)\n• Code Weaver (98.5% uptime)\n• Doc Sage (99.1% uptime)\n• Deploy Bot (98.9% uptime)\n\nAll systems operational.', time: '14:31' },
-];
-
-const subagentTasks = [
-  { agent: 'Code Weaver', task: 'Refactoring auth module', progress: 75, subtasks: ['Analyze code', 'Extract functions', 'Write tests'] },
-  { agent: 'Data Scout', task: 'Researching market trends', progress: 45, subtasks: ['Gather data', 'Analyze patterns', 'Generate report'] },
-  { agent: 'Doc Sage', task: 'Generating API docs', progress: 90, subtasks: ['Parse endpoints', 'Write descriptions', 'Format output'] },
-  { agent: 'Test Hunter', task: 'Running integration tests', progress: 30, subtasks: ['Setup environment', 'Execute tests', 'Collect results'] },
-];
 
 function App() {
   const [activeSection, setActiveSection] = useState('overview');
